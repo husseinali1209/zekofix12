@@ -1,0 +1,455 @@
+<!-- ... existing code ... -->
+    .product-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Variant Pills & Admin Variant Builder */
+    .variant-pills-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .variant-chip-btn {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(5, 8, 17, 0.85);
+      border: 1px solid var(--border-dim);
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+
+    .variant-chip-btn:hover:not(:disabled) {
+      border-color: var(--cyan-glow);
+      color: var(--text-main);
+    }
+
+    .variant-chip-btn.active {
+      background: linear-gradient(135deg, rgba(29, 78, 216, 0.55), rgba(56, 189, 248, 0.22));
+      border-color: var(--cyan-glow);
+      color: #ffffff;
+    }
+
+    .variant-builder-box {
+      background: rgba(10, 16, 32, 0.85);
+      border: 1px dashed rgba(56, 189, 248, 0.35);
+      border-radius: var(--radius-lg);
+      padding: 13px;
+      margin-bottom: 14px;
+    }
+
+    .variant-row-card {
+      background: rgba(5, 8, 17, 0.82);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Two-Column Loyalty & Wheel Layout */
+<!-- ... existing code ... -->
+              <div style="display:flex; align-items:center; gap:10px;">
+                <img id="prod-preview-thumb" class="mini-thumb hidden" alt="معاينة الصورة" />
+                <span id="prod-image-note" class="section-sub"></span>
+              </div>
+            </div>
+
+            <!-- Multi-Variant Builder (النسائي، الألوان، الخيارات الخاصة بكل منتج) -->
+            <div class="variant-builder-box">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+                <div>
+                  <div style="font-size:0.9rem; font-weight:900; color:var(--gold-bright);">خيارات / أنواع المنتج (مثل: النسائي، لون ذهبي، لون أسود...)</div>
+                  <div class="section-sub" style="font-size:0.75rem;">عند إضافة خيارات، يختار الزبون النوع أو اللون فتتغير الصورة والسعر مباشرة له.</div>
+                </div>
+                <button class="btn-secondary" type="button" onclick="addVariantDraftRow()">+ إضافة خيار / لون</button>
+              </div>
+              <div id="admin-variants-builder-list" class="list-stack"></div>
+            </div>
+
+            <button id="save-product-btn" class="btn-primary" type="submit">حفظ المنتج</button>
+          </form>
+        </div>
+
+        <div id="admin-products-list" class="list-stack"></div>
+      </div>
+<!-- ... existing code ... -->
+    const DEFAULT_PRODUCTS = [
+      {
+        id: "prod_headset_1",
+        name: "سماعة لاسلكية ZEKO Air Pro",
+        category: "السماعات",
+        price: 25000,
+        desc: "صوت نقي وعزل ضوضاء مع علبة شحن سريعة واستقرار عالٍ.",
+        image: "",
+        inStock: true,
+        variants: [
+          { id: "v_hp_1", label: "لون أبيض كلاسيك", price: 25000, image: "", inStock: true },
+          { id: "v_hp_2", label: "لون أسود مطفي", price: 26000, image: "", inStock: true }
+        ]
+      },
+      {
+        id: "prod_speaker_1",
+        name: "سماعة سبيكر بلوتوث محمولة BassBox",
+        category: "سماعات سبيكر",
+        price: 38000,
+        desc: "صوت جهير قوي ومقاومة للرذاذ مع بطارية تدوم ساعات طويلة.",
+        image: "",
+        inStock: true,
+        variants: []
+      },
+      {
+        id: "prod_headphones_1",
+        name: "سماعة رأس لاسلكية Studio ANC",
+        category: "سماعات الرأس",
+        price: 45000,
+        desc: "وسائد أذن مريحة وعزل ضوضاء مع صوت واضح للموسيقى والمكالمات.",
+        image: "",
+        inStock: true,
+        variants: []
+      },
+      {
+        id: "prod_cable_1",
+        name: "كيبل Type-C شحن سريع 65W",
+        category: "الكيبلات",
+        price: 10000,
+        desc: "غلاف مجدول متين مقاوم للانحناء يدعم الشحن السريع ونقل البيانات.",
+        image: "",
+        inStock: true,
+        variants: []
+      },
+      {
+        id: "prod_charger_1",
+        name: "شاحن جداري PD 35W مزدوج",
+        category: "الشواحن",
+        price: 18000,
+        desc: "شحن سريع ذكي مع حماية ضد الحرارة العالية والارتفاع المفاجئ.",
+        image: "",
+        inStock: true,
+        variants: []
+      },
+      {
+        id: "prod_case_1",
+        name: "تغليف حماية سيليكون مغناطيسي MagSafe",
+        category: "التغاليف",
+        price: 14000,
+        desc: "تغليف أنيق ببطانة ناعمة وحلقة مغناطيسية ثابتة للشحن والملحقات.",
+        image: "",
+        inStock: true,
+        variants: [
+          { id: "v_cs_1", label: "النسائي (وردي / ناعم)", price: 14500, image: "", inStock: true },
+          { id: "v_cs_2", label: "لون أزرق ملكي", price: 14000, image: "", inStock: true },
+          { id: "v_cs_3", label: "لون أسود", price: 14000, image: "", inStock: true }
+        ]
+      },
+      {
+        id: "prod_cam_1",
+        name: "لاصق حماية الكاميرات متعدد الأنواع",
+        category: "حماية الكاميرات",
+        price: 9000,
+        desc: "اختر النوعية أو اللون المناسب لك لتتغير صورة المنتج والسعر فوراً.",
+        image: "",
+        inStock: true,
+        variants: [
+          { id: "v_cm_1", label: "النسائي (إطار ذهبي ولامع)", price: 10000, image: "", inStock: true },
+          { id: "v_cm_2", label: "لون أسود تيتانيوم", price: 9000, image: "", inStock: true },
+          { id: "v_cm_3", label: "لون أزرق سماوي", price: 9500, image: "", inStock: true }
+        ]
+      },
+      {
+        id: "prod_screen_1",
+        name: "لاصق حماية شاشة زجاج حراري 9H",
+        category: "لاصق حماية الشاشة",
+        price: 10000,
+        desc: "مقاوم للخدوش وبصمات الأصابع مع استجابة لمس سلسة ووضوح عالٍ.",
+        image: "",
+        inStock: true,
+        variants: []
+      },
+      {
+        id: "prod_acc_1",
+        name: "حامل سيارة مغناطيسي لفتحة التهوية",
+        category: "الإكسسوارات",
+        price: 12000,
+        desc: "تثبيت ثابت للهاتف بيد واحدة مع دوران 360 درجة أثناء القيادة.",
+        image: "",
+        inStock: true,
+        variants: []
+      }
+    ];
+
+    // 6 Wheel segments: includes "حظ أوفر المرة القادمة", NO "قسيمة شراء"
+    const WHEEL_SEGMENTS = [
+      { label: "صيانة مجانية", color: "#1d4ed8", textColor: "#ffffff", isLoss: false },
+      { label: "كيبل شحن أصلي", color: "#0f172a", textColor: "#38bdf8", isLoss: false },
+      { label: "حظ أوفر المرة القادمة", color: "#334155", textColor: "#f8fafc", isLoss: true },
+      { label: "حماية شاشة نانو", color: "#2563eb", textColor: "#ffffff", isLoss: false },
+      { label: "سماعة إكسسوار", color: "#0f172a", textColor: "#fcd34d", isLoss: false },
+      { label: "تنظيف وتعقيم جهاز", color: "#1e40af", textColor: "#ffffff", isLoss: false }
+    ];
+
+    let state = loadLocalState();
+    let activeCategory = "الكل";
+    let isAdminUnlocked = false;
+    let cart = [];
+    let uploadedFileDataUrl = "";
+    let draftVariants = [];
+    let selectedProductVariantMap = {};
+    let lastWinCode = "";
+    let isSpinning = false;
+    let wheelAngle = 0;
+// ... existing code ...
+    // Store Rendering & Cart (with Multi-Variant Selection)
+    function getProductVariants(prod) {
+      return Array.isArray(prod.variants) ? prod.variants.filter((v) => v && String(v.label || "").trim()) : [];
+    }
+
+    function getSelectedVariant(prod) {
+      const variants = getProductVariants(prod);
+      if (!variants.length) return null;
+      const chosenId = selectedProductVariantMap[prod.id];
+      return variants.find((v) => v.id === chosenId) || variants[0];
+    }
+
+    function getEffectiveProductState(prod) {
+      const variant = getSelectedVariant(prod);
+      const baseStock = prod.inStock !== false;
+      if (!variant) {
+        return {
+          variant: null,
+          label: "",
+          price: Number(prod.price) || 0,
+          image: prod.image || "",
+          inStock: baseStock
+        };
+      }
+      const vPrice = (variant.price !== undefined && variant.price !== null && variant.price !== "")
+        ? Number(variant.price)
+        : (Number(prod.price) || 0);
+      const vStock = baseStock && (variant.inStock !== false);
+      return {
+        variant,
+        label: String(variant.label || "").trim(),
+        price: isNaN(vPrice) ? (Number(prod.price) || 0) : vPrice,
+        image: variant.image || prod.image || "",
+        inStock: vStock
+      };
+    }
+
+    window.selectProductVariant = function(prodId, variantId) {
+      selectedProductVariantMap[prodId] = variantId;
+      renderProducts();
+    };
+
+    function getCategoryFallbackSvg(cat) {
+// ... existing code ...
+      grid.innerHTML = filtered.map((prod) => {
+        const variants = getProductVariants(prod);
+        const activeState = getEffectiveProductState(prod);
+        const inStock = activeState.inStock;
+        const displayImg = activeState.image;
+
+        const imgHtml = displayImg
+          ? `<img src="${displayImg}" alt="${prod.name} ${activeState.label}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" /><span style="display:none; width:100%; height:100%; align-items:center; justify-content:center;">${getCategoryFallbackSvg(prod.category)}</span>`
+          : getCategoryFallbackSvg(prod.category);
+
+        const variantSelectorHtml = variants.length
+          ? `
+            <div class="variant-pills-wrap" role="group" aria-label="خيارات ${prod.name}">
+              ${variants.map((v) => {
+                const isSelected = activeState.variant && activeState.variant.id === v.id;
+                const vAvailable = (prod.inStock !== false) && (v.inStock !== false);
+                return `
+                  <button
+                    class="variant-chip-btn ${isSelected ? "active" : ""}"
+                    type="button"
+                    ${!vAvailable ? "disabled" : ""}
+                    onclick="selectProductVariant('${prod.id}', '${v.id}')"
+                  >${v.label}${!vAvailable ? " (نفد)" : ""}</button>
+                `;
+              }).join("")}
+            </div>
+          `
+          : "";
+
+        return `
+          <article class="product-card">
+            <div>
+              <div class="product-media">
+                <span class="product-badge">${prod.category}</span>
+                <span class="stock-tag ${inStock ? "" : "out"}">${inStock ? "متوفر" : "غير متوفر"}</span>
+                ${imgHtml}
+              </div>
+              <div style="margin-top:10px;">
+                <h3 class="product-name">${prod.name}${activeState.label ? ` — <span style="color:var(--cyan-glow);">${activeState.label}</span>` : ""}</h3>
+                <p class="product-desc">${prod.desc || ""}</p>
+                ${variantSelectorHtml}
+              </div>
+            </div>
+            <div>
+              <div class="product-price-row">
+                <span class="product-price">${formatIQD(activeState.price)}</span>
+              </div>
+              <div class="product-btns" style="margin-top:10px;">
+                <button class="btn-secondary" type="button" ${!inStock ? "disabled" : ""} onclick="addToCart('${prod.id}', false)">إضافة للسلة</button>
+                <button class="btn-primary" type="button" ${!inStock ? "disabled" : ""} onclick="addToCart('${prod.id}', true)">اطلب الآن</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    window.addToCart = function(productId, openCartAfter) {
+      const prod = state.products.find((p) => p.id === productId);
+      const eff = prod ? getEffectiveProductState(prod) : null;
+      if (!prod || !eff || !eff.inStock) {
+        showToast("هذا الخيار أو المنتج غير متوفر حالياً.", "error");
+        return;
+      }
+
+      const cartKey = eff.variant ? `${prod.id}__${eff.variant.id}` : prod.id;
+      const displayName = eff.label ? `${prod.name} (${eff.label})` : prod.name;
+      const existing = cart.find((c) => c.cartKey === cartKey);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({
+          cartKey,
+          productId: prod.id,
+          variantId: eff.variant ? eff.variant.id : "",
+          variantLabel: eff.label,
+          name: displayName,
+          price: eff.price,
+          image: eff.image,
+          qty: 1
+        });
+      }
+      updateCartBadge();
+      showToast(`تمت إضافة "${displayName}" إلى السلة`, "success");
+      if (openCartAfter) openCartModal();
+    };
+// ... existing code ...
+      let total = 0;
+      box.innerHTML = cart.map((item) => {
+        const line = item.price * item.qty;
+        total += line;
+        return `
+          <div class="list-row">
+            <div style="display:flex; align-items:center; gap:10px;">
+              ${item.image ? `<img src="${item.image}" class="mini-thumb" alt="${item.name}" onerror="this.style.display='none'" />` : ""}
+              <div>
+                <div style="font-weight:800;">${item.name}</div>
+                <div style="font-size:0.8rem; color:var(--gold-bright); font-weight:800;">${formatIQD(line)}</div>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <button class="btn-secondary" style="padding:4px 10px;" type="button" onclick="changeCartQty('${item.cartKey}', -1)">-</button>
+              <span style="font-weight:900; min-width:20px; text-align:center;">${item.qty}</span>
+              <button class="btn-secondary" style="padding:4px 10px;" type="button" onclick="changeCartQty('${item.cartKey}', 1)">+</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+      totalEl.textContent = formatIQD(total);
+    }
+
+    window.changeCartQty = function(cartKey, delta) {
+      const idx = cart.findIndex((i) => i.cartKey === cartKey);
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      updateCartBadge();
+      renderCartItems();
+    };
+// ... existing code ...
+    // Full Product CRUD + Multi-Variant Builder in Admin
+    function renderVariantsBuilder() {
+      const box = document.getElementById("admin-variants-builder-list");
+      if (!draftVariants.length) {
+        box.innerHTML = `<div class="section-sub" style="font-size:0.78rem;">لا توجد خيارات إضافية حالياً — سيُعرض المنتج كخيار واحد مباشر (أو اضغط «إضافة خيار / لون» لإضافة النسائي والألوان).</div>`;
+        return;
+      }
+
+      box.innerHTML = draftVariants.map((v, idx) => `
+        <div class="variant-row-card">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <span style="font-size:0.8rem; font-weight:900; color:var(--cyan-glow);">خيار #${idx + 1}</span>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <label style="display:inline-flex; align-items:center; gap:5px; font-size:0.76rem; font-weight:800; cursor:pointer;">
+                <input type="checkbox" ${v.inStock !== false ? "checked" : ""} style="width:auto;" onchange="updateVariantDraftField(${idx}, 'inStock', this.checked)" />
+                <span>متوفر</span>
+              </label>
+              <button class="btn-danger" style="padding:4px 9px; font-size:0.74rem;" type="button" onclick="removeVariantDraftRow(${idx})">حذف الخيار</button>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <input type="text" value="${v.label || ""}" placeholder="اسم الخيار (مثال: النسائي، لون ذهبي، لون أزرق)" oninput="updateVariantDraftField(${idx}, 'label', this.value)" />
+            <input type="number" min="0" step="250" value="${v.price ?? ""}" placeholder="سعر هذا الخيار بالدينار (اختياري)" oninput="updateVariantDraftField(${idx}, 'price', this.value)" />
+          </div>
+
+          <div class="form-grid-2" style="align-items:center;">
+            <input type="url" value="${(v.image && !v.image.startsWith("data:")) ? v.image : ""}" placeholder="رابط صورة خاصة بهذا الخيار (اختياري)" oninput="updateVariantDraftField(${idx}, 'image', this.value)" />
+            <div style="display:flex; align-items:center; gap:8px;">
+              <label class="btn-secondary" style="cursor:pointer; flex:1; font-size:0.78rem; padding:8px 10px;">
+                <span>رفع صورة للخيار</span>
+                <input type="file" accept="image/*" class="hidden" onchange="handleVariantFileChange(${idx}, event)" />
+              </label>
+              ${v.image ? `<img src="${v.image}" class="mini-thumb" style="width:42px; height:42px;" alt="${v.label || "خيار"}" onerror="this.style.display='none'" />` : ""}
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.addVariantDraftRow = function() {
+      const basePrice = Number(document.getElementById("prod-price").value || 0);
+      draftVariants.push({
+        id: `var_${Date.now()}_${Math.floor(Math.random() * 10000)}`,
+        label: "",
+        price: basePrice > 0 ? basePrice : "",
+        image: "",
+        inStock: true
+      });
+      renderVariantsBuilder();
+    };
+
+    window.updateVariantDraftField = function(idx, field, value) {
+      if (!draftVariants[idx]) return;
+      if (field === "price") {
+        draftVariants[idx].price = value === "" ? "" : Math.max(0, Number(value));
+      } else {
+        draftVariants[idx][field] = value;
+      }
+      if (field === "image" || field === "inStock") {
+        renderVariantsBuilder();
+      }
+    };
+
+    window.handleVariantFileChange = function(idx, event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file || !draftVariants[idx]) return;
+      if (file.size > 1200000) {
+        showToast("حجم صورة الخيار كبير، يُفضل صورة أصغر من 1.2MB أو رابط صورة.", "error");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        draftVariants[idx].image = e.target.result || "";
+        renderVariantsBuilder();
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.removeVariantDraftRow = function(idx) {
+      draftVariants.splice(idx, 1);
+      renderVariantsBuilder();
+    };
+
+    window
